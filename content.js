@@ -5,6 +5,14 @@
   let buffer = [];
   let lastEnter = 0, lastSubmitTrigger = 0;
 
+  // "Page load" lasts until the first user action, or until requests go quiet after window load.
+  let loading = document.readyState !== 'complete', quiet, deadline = Infinity;
+  const settle = () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(() => { loading = false; }, Math.min(1500, deadline - Date.now()));
+  };
+  addEventListener('load', () => { deadline = Date.now() + 10000; settle(); });
+
   const send = event => { try { chrome.runtime.sendMessage({ type: 'event', event }).catch(() => {}); } catch {} };
   const push = event => {
     if (recording === null) buffer.push(event);
@@ -24,6 +32,10 @@
       if (ev.reqHeaders) ev.reqHeaders = walk(ev.reqHeaders);
       for (const key of ['reqBody', 'resBody']) if (key in ev) ev[key] = clip(redactBody(ev[key]), 10000);
       if (ev.text) ev.text = mask(ev.text);
+      if (loading && ev.kind === 'req' && ev.method) {
+        ev.load = true;
+        if (deadline !== Infinity) settle();
+      }
       push(ev);
     } catch {}
   });
@@ -53,7 +65,7 @@
       || (field ? '' : el.innerText) || el.getAttribute('placeholder') || el.title || el.getAttribute('name') || el.getAttribute('alt') || '';
     return `${q(mask(label.trim().replace(/\s+/g, ' ').slice(0, 80)))} (\`${selector(el)}\`)`;
   }
-  const action = text => push({ kind: 'action', t: Date.now(), text });
+  const action = text => (loading = false, push({ kind: 'action', t: Date.now(), text }));
   const listen = (type, fn) => addEventListener(type, e => { if (e.isTrusted && recording !== false) try { fn(e); } catch {} }, true);
   const toggle = el => el.matches('input[type=checkbox], input[type=radio]');
 

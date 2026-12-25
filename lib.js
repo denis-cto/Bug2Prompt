@@ -39,28 +39,35 @@
   };
 
   const failed = r => r.error || r.status >= 400;
-  function timeline(events, apiOnly) {
+  const hidden = (r, apiOnly) => apiOnly && !failed(r) && r.status && !/json/i.test(`${r.reqType} ${r.resType}`);
+  // Page-load requests are off by default, everything else is on; `toggled` flips the default.
+  const included = (e, toggled) => !!e.load === toggled.has(e.id);
+  // Actions, pages, errors and requests (start and end merged) in chronological order.
+  function listItems(state) {
     const reqs = new Map(), items = [];
-    for (const e of [...events].sort((a, b) => a.t - b.t)) {
+    for (const e of [...state.events].sort((a, b) => a.t - b.t)) {
       if (e.kind !== 'req') { items.push(e); continue; }
       if (!reqs.has(e.id)) { const r = { kind: 'req', t: e.t }; reqs.set(e.id, r); items.push(r); }
       const { t, ...rest } = e;
       Object.assign(reqs.get(e.id), rest);
     }
+    return items.filter(e => e.kind !== 'req' || (e.url && !hidden(e, state.apiOnly)));
+  }
+  function timeline(items, toggled) {
     const top = [];
     let action = null, lastEnd = 0;
     for (const e of items) {
       if (e.kind !== 'req') {
+        if (!included(e, toggled)) { if (e.kind === 'action') action = null; continue; }
         const node = { ...e, reqs: [] };
         if (e.kind === 'action') { action = node; lastEnd = 0; }
         top.push(node);
         continue;
       }
-      if (!e.url) continue;
-      if (apiOnly && !failed(e) && e.status && !/json/i.test(`${e.reqType} ${e.resType}`)) continue;
       const linked = action && (e.t - action.t <= 2000 || (lastEnd && e.t >= lastEnd && e.t - lastEnd <= 500));
-      const list = linked ? action.reqs : (top.at(-1)?.kind === 'bg' ? top.at(-1) : (top.push({ kind: 'bg', reqs: [] }), top.at(-1))).reqs;
       if (linked && e.duration != null) lastEnd = e.t + e.duration;
+      if (!included(e, toggled)) continue;
+      const list = linked ? action.reqs : (top.at(-1)?.kind === 'bg' ? top.at(-1) : (top.push({ kind: 'bg', reqs: [] }), top.at(-1))).reqs;
       const same = list.find(r => ['method', 'url', 'status', 'reqBody', 'resBody', 'error'].every(k => r[k] === e[k]));
       if (same) same.count++; else list.push({ ...e, count: 1 });
     }
@@ -89,7 +96,7 @@
   }
 
   function buildReport(state) {
-    const top = timeline(state.events, state.apiOnly);
+    const top = timeline(listItems(state), new Set(state.toggled));
     let out = '';
     for (const [ok, err] of [[3000, 10000], [600, 4000], [100, 2000]]) {
       out = render(top, state, ok, err);
@@ -98,7 +105,7 @@
     return out;
   }
 
-  const api = { mask, redactUrl, redactBody, walk, clip, buildReport, SECRET };
+  const api = { mask, redactUrl, redactBody, walk, clip, buildReport, listItems, included, SECRET };
   globalThis.B2P = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

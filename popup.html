@@ -15,8 +15,20 @@
     <button id="stop" class="primary">Stop</button>
   </section>
   <section id="result" hidden>
-    <input id="expected" type="text" placeholder="Expected behavior (optional)">
-    <input id="actual" type="text" placeholder="Actual behavior (optional)">
+    <div class="row">
+      <input id="expected" type="text" placeholder="Expected behavior (optional)">
+      <input id="actual" type="text" placeholder="Actual behavior (optional)">
+    </div>
+    <div id="loadBlock">
+      <label class="row"><input type="checkbox" id="loadAll"> <span id="loadSummary"></span></label>
+      <details><summary>Show page load requests</summary><ul id="loadList" class="items"></ul></details>
+    </div>
+    <div class="row toolbar">
+      <span id="summary"></span>
+      <button id="all">Select all</button>
+      <button id="none">Select none</button>
+    </div>
+    <ul id="timeline" class="items" title="Alt+click a request to toggle all identical ones"></ul>
     <textarea id="report" spellcheck="false" aria-label="Generated prompt"></textarea>
     <button id="copy" class="primary">Copy prompt</button>
     <button id="clear">New recording</button>

@@ -1,15 +1,30 @@
 :root { color-scheme: light dark; --bg: #fff; --fg: #17202a; --line: #cfd6de; --accent: #1456c8; --rec: #d92d20; }
 @media (prefers-color-scheme: dark) { :root { --bg: #171c23; --fg: #e6ebf0; --line: #3a434f; --accent: #3b7be0; --rec: #ff6b5e; } }
-body { width: 380px; margin: 0; padding: 14px; box-sizing: border-box; background: var(--bg); color: var(--fg); font: 13px/1.5 system-ui, sans-serif; }
+body { width: 760px; margin: 0; padding: 14px; box-sizing: border-box; background: var(--bg); color: var(--fg); font: 13px/1.5 system-ui, sans-serif; }
 h1 { margin: 0 0 12px; font-size: 15px; }
 section:not([hidden]) { display: flex; flex-direction: column; gap: 8px; }
 button, input[type=text], textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
 button { cursor: pointer; }
 .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 10px; }
-textarea { height: 280px; resize: vertical; font: 11px/1.45 ui-monospace, monospace; }
+textarea { height: 140px; resize: vertical; font: 11px/1.45 ui-monospace, monospace; }
 p { margin: 0; }
 #notice { color: var(--rec); }
 .live { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rec); animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+.row { display: flex; gap: 8px; align-items: center; }
+.row input { flex: 1; min-width: 0; }
+.toolbar span { flex: 1; }
+.toolbar button { padding: 2px 8px; }
+.items { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; font: 11px/1.4 ui-monospace, monospace; }
+.items label { display: flex; gap: 8px; align-items: center; padding: 3px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.items .method { width: 48px; flex: none; }
+.items .path { flex: 1; overflow-wrap: anywhere; }
+.items .failed { color: var(--rec); background: color-mix(in srgb, var(--rec) 10%, transparent); }
+.items input:not(:checked) ~ span { opacity: .45; text-decoration: line-through; }
+#loadList { max-height: 100px; }
+.row input[type=checkbox] { flex: none; }
+.items .action { font-weight: 600; }
+.errors { color: var(--rec); }
+#loadBlock summary { cursor: pointer; }

@@ -14,6 +14,7 @@ const notify = (tabId, recording) => chrome.tabs.sendMessage(tabId, { type: 'sta
 
 function add(state, ev) {
   if (ev.kind === 'page' && state.events.findLast(e => e.kind === 'page')?.url === ev.url) return;
+  if (ev.kind !== 'req') ev.id = 'e' + state.events.length;
   const size = JSON.stringify(ev).length;
   const important = ev.kind !== 'req' || ev.error || ev.status >= 400;
   if (state.size + size > (important ? 8e6 : 5e6)) { state.dropped++; return; }
