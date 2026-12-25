@@ -1,8 +1,12 @@
 # Bug2Prompt
+## Screenshot
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Bug2Prompt popup: timeline with selected click and request/response, generated prompt" width="760">
+</p>
 ## Install
 1. Open `chrome://extensions`, enable Developer mode.
-2. "Load unpacked" -> select this folder. Chrome 111+.
+2. "Load unpacked" -> select this folder. 
 
 ## Use
 Open the site, click the icon, **Record** (keep "Record and reload page" on for tabs opened before install), reproduce the bug, **Stop**, **Copy prompt**.
