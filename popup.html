@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>Bug2Prompt</h1>
+  <section id="idle">
+    <button id="record" class="primary">Record</button>
+    <label><input type="checkbox" id="reload" checked> Record and reload page</label>
+    <label><input type="checkbox" id="apiOnly"> API only (JSON)</label>
+    <p id="notice" role="alert"></p>
+  </section>
+  <section id="recording" hidden>
+    <p class="live"><span class="dot"></span> Recording</p>
+    <p id="counters"></p>
+    <button id="stop" class="primary">Stop</button>
+  </section>
+  <section id="result" hidden>
+    <input id="expected" type="text" placeholder="Expected behavior (optional)">
+    <input id="actual" type="text" placeholder="Actual behavior (optional)">
+    <textarea id="report" spellcheck="false" aria-label="Generated prompt"></textarea>
+    <button id="copy" class="primary">Copy prompt</button>
+    <button id="clear">New recording</button>
+  </section>
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

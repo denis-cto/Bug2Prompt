@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Bug2Prompt",
+  "version": "0.1.0",
+  "description": "Record actions and API calls, get a bug prompt for an AI agent.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["lib.js", "content.js"], "run_at": "document_start", "all_frames": true },
+    { "matches": ["<all_urls>"], "js": ["interceptor.js"], "run_at": "document_start", "all_frames": true, "world": "MAIN" }
+  ]
+}
